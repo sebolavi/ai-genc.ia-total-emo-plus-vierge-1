@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Settings Villa — Hidden Keys Bali</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+:root{
+  --gold:#8B6914;--gold-light:#C9A84C;
+  --cream:#F5F0E8;--cream2:#EDE8DC;--cream3:#E5DED0;
+  --surface:rgba(0,0,0,0.04);--border:rgba(139,105,20,0.18);
+  --text:#1A1208;--muted:#6B5B3E;
+  --green:#2ECC71;--green-d:#1A7A3C;
+  --blue:#3498DB;--blue-d:#1A5A8A;
+  --violet:#6B2D8B;--red:#C0392B;--orange:#B7590A;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--cream);color:var(--text);font-family:"DM Mono",monospace;min-height:100vh;}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:200;background:rgba(245,240,232,0.97);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(12px);}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.back-btn{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);cursor:pointer;padding:6px 12px;border:1px solid var(--border);border-radius:20px;transition:all .2s;background:transparent;font-family:"DM Mono",monospace;}
+.back-btn:hover{border-color:var(--gold);color:var(--gold);}
+.topbar-sep{width:1px;height:24px;background:var(--border);}
+.topbar-title{font-family:"Playfair Display",serif;font-size:15px;color:var(--text);}
+.topbar-title span{color:var(--gold);font-style:italic;}
+.new-badge{font-size:8px;padding:3px 8px;border-radius:10px;background:rgba(52,152,219,.12);color:var(--blue-d);letter-spacing:1px;text-transform:uppercase;margin-left:6px;}
+
+.desktop-banner{display:none;background:rgba(139,105,20,.08);border-bottom:1px solid var(--border);padding:8px 32px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;}
+@media(max-width:900px){.desktop-banner{display:block;}}
+
+/* LAYOUT */
+.page-layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 60px);}
+@media(max-width:900px){.page-layout{grid-template-columns:1fr;}}
+
+/* SIDEBAR */
+.sidebar{border-right:1px solid var(--border);background:var(--cream2);padding:32px 0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;}
+.sidebar-villa{padding:0 24px 28px;border-bottom:1px solid var(--border);margin-bottom:20px;}
+.villa-icon-big{width:56px;height:56px;border-radius:12px;background:var(--cream3);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px;}
+.villa-name-big{font-family:"Playfair Display",serif;font-size:18px;color:var(--text);margin-bottom:4px;}
+.villa-meta-side{font-size:9px;color:var(--muted);line-height:2.1;}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:10px;font-size:8px;font-weight:700;letter-spacing:.5px;margin-top:6px;}
+.status-pill.green{background:rgba(46,204,113,.12);color:var(--green-d);}
+.status-pill.orange{background:rgba(183,89,10,.1);color:var(--orange);}
+
+.nav-section{padding:0 16px;margin-bottom:6px;}
+.nav-section-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:0 8px;margin-bottom:6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:all .18s;color:var(--muted);font-size:10px;letter-spacing:.5px;border:1px solid transparent;}
+.nav-item:hover{background:rgba(139,105,20,.06);color:var(--text);}
+.nav-item.active{background:rgba(139,105,20,.1);color:var(--gold);border-color:rgba(139,105,20,.2);}
+.nav-item .nav-icon{font-size:14px;width:20px;text-align:center;flex-shrink:0;}
+.nav-item .nav-label{flex:1;}
+.nav-item .nav-check{font-size:10px;color:var(--green-d);}
+.nav-item .nav-warn{font-size:10px;color:var(--orange);}
+
+.sidebar-links{padding:20px 24px 0;border-top:1px solid var(--border);margin-top:20px;}
+.sidebar-link{font-size:9px;color:var(--gold);cursor:pointer;display:block;margin-bottom:8px;transition:opacity .15s;}
+.sidebar-link:hover{opacity:.7;}
+
+/* MAIN */
+.main-content{padding:40px 48px 100px;}
+@media(max-width:1100px){.main-content{padding:32px 28px 80px;}}
+
+.tab-pane{display:none;}
+.tab-pane.active{display:block;animation:fadeUp .25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+.pane-title{font-family:"Playfair Display",serif;font-size:26px;font-weight:400;color:var(--text);margin-bottom:6px;}
+.pane-title em{color:var(--gold);font-style:italic;}
+.pane-sub{font-size:10px;color:var(--muted);margin-bottom:36px;letter-spacing:.5px;}
+
+/* CARDS */
+.settings-card{background:var(--cream2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;}
+.card-header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.card-header-icon{font-size:16px;}
+.card-header-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.card-header-action{margin-left:auto;font-size:9px;color:var(--gold);cursor:pointer;letter-spacing:1px;text-transform:uppercase;border:1px solid rgba(139,105,20,.25);padding:4px 10px;border-radius:12px;transition:all .2s;}
+.card-header-action:hover{background:rgba(139,105,20,.08);}
+.card-body{padding:22px;}
+.card-body.tight{padding:0;}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr;}}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+@media(max-width:800px){.form-grid-3{grid-template-columns:1fr 1fr;}}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+.form-label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+.form-input{padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-family:"DM Mono",monospace;font-size:12px;background:var(--cream);color:var(--text);outline:none;transition:border-color .15s;}
+.form-input:focus{border-color:var(--gold);}
+.pill-radio{padding:8px 14px;border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--muted);cursor:pointer;text-align:center;transition:all .2s;background:var(--cream);user-select:none;}
+.pill-radio:hover{border-color:var(--gold);color:var(--gold);}
+.pill-radio.active{border-color:var(--gold);color:var(--gold);background:rgba(139,105,20,.08);font-weight:600;}
+.pill-multi{padding:8px 13px;border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--muted);cursor:pointer;transition:all .2s;background:var(--cream);user-select:none;}
+.pill-multi:hover{border-color:var(--gold);color:var(--gold);}
+.pill-multi.active{border-color:var(--gold);color:var(--gold);background:rgba(139,105,20,.08);font-weight:600;}
+.form-select{padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-family:"DM Mono",monospace;font-size:11px;background:var(--cream);color:var(--text);outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B5B3E'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+.form-hint{font-size:9px;color:var(--muted);margin-top:2px;line-height:1.6;}
+
+/* BUTTONS */
+.btn-primary{padding:10px 22px;border-radius:8px;border:none;background:var(--gold);color:white;font-family:"DM Mono",monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.btn-primary:hover{background:#7A5D11;}
+.btn-ghost{padding:10px 22px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:"DM Mono",monospace;font-size:10px;cursor:pointer;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+.btn-danger{padding:10px 22px;border-radius:8px;border:1px solid rgba(192,57,43,.35);background:transparent;color:var(--red);font-family:"DM Mono",monospace;font-size:10px;cursor:pointer;}
+
+.section-divider{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:28px 0 16px;display:flex;align-items:center;gap:14px;}
+.section-divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+
+/* ══ MAP FLOW ══ */
+.map-flow{display:flex;flex-direction:column;gap:16px;}
+.map-search-bar{display:flex;gap:8px;}
+.map-search-input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-family:"DM Mono",monospace;font-size:11px;background:var(--cream);color:var(--text);outline:none;transition:border-color .15s;}
+.map-search-input:focus{border-color:var(--gold);}
+.map-search-btn{padding:10px 18px;border-radius:8px;border:none;background:var(--gold);color:white;font-family:"DM Mono",monospace;font-size:10px;cursor:pointer;white-space:nowrap;transition:background .2s;}
+.map-search-btn:hover{background:#7A5D11;}
+
+.map-container{border-radius:10px;overflow:hidden;border:1px solid var(--border);position:relative;}
+#villa-map{height:320px;width:100%;background:var(--cream3);}
+.map-overlay-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(26,18,8,.75);color:rgba(255,255,255,.85);font-size:9px;letter-spacing:1px;padding:6px 14px;border-radius:20px;pointer-events:none;backdrop-filter:blur(4px);white-space:nowrap;}
+.map-satellite-btn{position:absolute;top:10px;right:10px;background:rgba(245,240,232,.92);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:9px;color:var(--muted);cursor:pointer;font-family:"DM Mono",monospace;letter-spacing:.5px;transition:all .2s;backdrop-filter:blur(4px);}
+.map-satellite-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+.gps-readout{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--cream);border:1px solid var(--border);border-radius:8px;}
+.gps-icon{font-size:16px;flex-shrink:0;}
+.gps-coords{flex:1;}
+.gps-lat{font-family:"DM Mono",monospace;font-size:11px;color:var(--text);} 
+.gps-label{font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.gps-confirm-row{display:flex;gap:8px;margin-top:4px;}
+.gps-confirm-btn{padding:7px 16px;border-radius:6px;border:none;background:var(--green-d);color:white;font-family:"DM Mono",monospace;font-size:9px;cursor:pointer;letter-spacing:.5px;}
+.gps-repin-btn{padding:7px 16px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:"DM Mono",monospace;font-size:9px;cursor:pointer;}
+.gps-confirmed{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--green-d);padding:4px 0;}
+
+/* PHOTOS GRID */
+.photos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+.photo-slot{aspect-ratio:4/3;border-radius:8px;border:1px solid var(--border);overflow:hidden;position:relative;cursor:pointer;background:var(--cream3);}
+.photo-slot img{width:100%;height:100%;object-fit:cover;}
+.photo-slot-cover{position:absolute;inset:0;background:rgba(26,18,8,.45);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;}
+.photo-slot:hover .photo-slot-cover{opacity:1;}
+.photo-actions{display:flex;gap:6px;}
+.photo-act-btn{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.4);color:white;font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s;}
+.photo-act-btn:hover{background:rgba(0,0,0,.7);}
+.photo-cover-badge{position:absolute;top:6px;left:6px;background:var(--gold);color:white;font-size:7px;padding:2px 6px;border-radius:4px;letter-spacing:.5px;font-weight:700;}
+.photo-add-slot{aspect-ratio:4/3;border-radius:8px;border:2px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:all .2s;color:var(--muted);}
+.photo-add-slot:hover{border-color:var(--gold);color:var(--gold);}
+.photo-add-slot .add-icon{font-size:22px;}
+.photo-add-slot .add-label{font-size:9px;letter-spacing:.5px;}
+
+.photos-sources{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.source-pill{padding:6px 14px;border:1px solid var(--border);border-radius:20px;font-size:9px;color:var(--muted);cursor:pointer;transition:all .2s;letter-spacing:.5px;}
+.source-pill:hover{border-color:var(--gold);color:var(--gold);}
+.source-pill.active{border-color:var(--green-d);color:var(--green-d);background:rgba(46,204,113,.06);}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-info .toggle-title{font-size:11px;color:var(--text);margin-bottom:2px;}
+.toggle-info .toggle-sub{font-size:9px;color:var(--muted);}
+.toggle-switch{position:relative;width:40px;height:22px;flex-shrink:0;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--cream3);border:1px solid var(--border);border-radius:11px;cursor:pointer;transition:all .25s;}
+.toggle-slider::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:all .25s;}
+.toggle-switch input:checked + .toggle-slider{background:rgba(46,204,113,.2);border-color:var(--green);}
+.toggle-switch input:checked + .toggle-slider::after{transform:translateX(18px);background:var(--green-d);}
+
+/* SEUILS */
+.threshold-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+@media(max-width:700px){.threshold-grid{grid-template-columns:1fr;}}
+.threshold-box{padding:16px;border-radius:10px;border:1px solid var(--border);background:var(--cream);}
+.thr-dot{width:10px;height:10px;border-radius:50%;margin-bottom:10px;}
+.thr-dot.auto{background:var(--green);}
+.thr-dot.warn{background:var(--orange);}
+.thr-dot.stop{background:var(--red);}
+.thr-label{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.thr-input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:"DM Mono",monospace;font-size:12px;background:var(--cream2);color:var(--text);outline:none;transition:border-color .15s;}
+.thr-input:focus{border-color:var(--gold);}
+.thr-desc{font-size:8px;color:var(--muted);margin-top:6px;line-height:1.6;}
+.thr-override{font-size:8px;color:var(--blue-d);margin-top:4px;cursor:pointer;}
+
+/* DETAIL LEVELS */
+.detail-levels{display:flex;gap:0;}
+.dl-btn{flex:1;padding:9px;border:1px solid var(--border);background:transparent;font-family:"DM Mono",monospace;font-size:9px;color:var(--muted);cursor:pointer;transition:all .2s;letter-spacing:.5px;text-transform:uppercase;}
+.dl-btn:first-child{border-radius:6px 0 0 6px;}
+.dl-btn:last-child{border-radius:0 6px 6px 0;}
+.dl-btn+.dl-btn{border-left:none;}
+.dl-btn.active{background:var(--gold);color:white;border-color:var(--gold);}
+
+/* XENDIT BOX */
+.xendit-box{background:linear-gradient(135deg,rgba(52,152,219,.06),rgba(26,90,138,.03));border:1px solid rgba(52,152,219,.2);border-radius:10px;padding:20px;margin-bottom:16px;}
+.xendit-box-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.xendit-box-icon{font-size:20px;}
+.xendit-box-title{font-size:11px;color:var(--text);}
+.xendit-box-sub{font-size:9px;color:var(--muted);margin-top:2px;}
+.xendit-box-status{margin-left:auto;font-size:8px;padding:3px 10px;border-radius:10px;font-weight:700;letter-spacing:.5px;}
+.xendit-box-status.connected{background:rgba(46,204,113,.15);color:var(--green-d);}
+.xendit-box-status.pending{background:rgba(183,89,10,.1);color:var(--orange);}
+.xendit-box-status.missing{background:rgba(139,105,20,.1);color:var(--muted);}
+.xendit-id{font-family:"DM Mono",monospace;font-size:12px;color:var(--blue-d);background:var(--cream);padding:8px 12px;border-radius:6px;border:1px solid rgba(52,152,219,.2);letter-spacing:1px;display:flex;align-items:center;justify-content:space-between;}
+.xendit-id-copy{font-size:10px;color:var(--muted);cursor:pointer;padding:3px 8px;border:1px solid var(--border);border-radius:4px;transition:all .15s;}
+.xendit-id-copy:hover{border-color:var(--gold);color:var(--gold);}
+.xendit-balance{display:flex;align-items:baseline;gap:8px;margin-top:12px;}
+.xendit-balance-val{font-family:"Playfair Display",serif;font-size:28px;color:var(--green-d);}
+.xendit-balance-lbl{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.xendit-create-btn{width:100%;padding:12px;border-radius:8px;border:1px dashed rgba(52,152,219,.4);background:rgba(52,152,219,.04);color:var(--blue-d);font-family:"DM Mono",monospace;font-size:10px;cursor:pointer;transition:all .2s;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;}
+.xendit-create-btn:hover{background:rgba(52,152,219,.1);border-color:rgba(52,152,219,.6);}
+
+/* STAFF LIST */
+.staff-slot{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .15s;}
+.staff-slot:last-child{border-bottom:none;}
+.staff-slot:hover{background:rgba(139,105,20,.03);}
+.staff-avatar{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:var(--cream3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.staff-info{flex:1;min-width:0;}
+.staff-name{font-size:12px;color:var(--text);}
+.staff-role{font-size:9px;color:var(--muted);margin-top:2px;}
+.staff-contact{font-size:9px;color:var(--blue-d);font-family:"DM Mono",monospace;margin-top:2px;}
+.staff-action{display:flex;gap:6px;flex-shrink:0;}
+.staff-btn{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;font-family:"DM Mono",monospace;font-size:9px;color:var(--muted);cursor:pointer;transition:all .2s;}
+.staff-btn:hover{border-color:var(--gold);color:var(--gold);}
+.staff-btn.remove{border-color:rgba(192,57,43,.2);}
+.staff-btn.remove:hover{border-color:var(--red);color:var(--red);}
+
+.add-staff-row{display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;color:var(--gold);font-size:10px;letter-spacing:1px;text-transform:uppercase;transition:background .15s;}
+.add-staff-row:hover{background:rgba(139,105,20,.04);}
+
+/* PLATFORM ROW */
+.platform-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);}
+.platform-row:last-child{border-bottom:none;}
+.platform-logo{width:36px;height:36px;border-radius:8px;background:var(--cream3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.platform-info{flex:1;}
+.platform-name{font-size:11px;color:var(--text);}
+.platform-id{font-size:9px;color:var(--muted);font-family:"DM Mono",monospace;margin-top:2px;letter-spacing:.5px;}
+.platform-status{font-size:8px;padding:2px 8px;border-radius:10px;flex-shrink:0;}
+.platform-status.ok{background:rgba(46,204,113,.12);color:var(--green-d);}
+.platform-status.missing{background:rgba(139,105,20,.1);color:var(--muted);}
+
+/* SAVE BAR */
+.save-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(245,240,232,0.97);border-top:1px solid var(--border);backdrop-filter:blur(12px);padding:14px 48px;display:flex;align-items:center;justify-content:space-between;z-index:190;transform:translateY(100%);transition:transform .25s ease;}
+.save-bar.visible{transform:none;}
+.save-bar-info{font-size:10px;color:var(--muted);}
+.save-bar-info strong{color:var(--orange);}
+.save-bar-btns{display:flex;gap:10px;}
+
+/* BALANCE MINI */
+.balance-mini{display:flex;flex-direction:column;align-items:flex-end;}
+.balance-mini-val{font-family:"Playfair Display",serif;font-size:14px;color:var(--green-d);}
+.balance-mini-lbl{font-size:8px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-left">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="topbar-sep"></div>
+    <div class="topbar-title" id="topbar-title">Settings — <span id="villa-title-name">Villa Surya</span></div>
+    <span class="new-badge" id="new-badge" style="display:none;">Nouvelle villa</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <span style="font-family:'Playfair Display',serif;font-size:13px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;">HIDDEN KEYS</span>
+    <span style="font-size:9px;color:var(--muted);font-family:'Cormorant Garamond',serif;font-style:italic;">Bali</span>
+  </div>
+</nav>
+
+<div class="desktop-banner">⚙ Page configuration — desktop recommandé</div>
+
+<div class="page-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-villa">
+      <div class="villa-icon-big" id="sidebar-icon">🌟</div>
+      <div class="villa-name-big" id="sidebar-name">Villa Surya</div>
+      <div class="villa-meta-side" id="sidebar-meta">
+        5 chambres · Berawa<br>
+        Proprio : Jean-Luc Martin<br>
+        ID : surya
+      </div>
+      <div class="status-pill green">✓ Active</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Configuration</div>
+      <div class="nav-item active" onclick="switchTab('localisation',this)">
+        <span class="nav-icon">📍</span>
+        <span class="nav-label">Infos & localisation</span>
+        <span class="nav-check" id="check-localisation">✓</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('pricing',this)">
+        <span class="nav-icon">💰</span>
+        <span class="nav-label">Pricing & plateformes</span>
+        <span class="nav-check" id="check-pricing">✓</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('app',this)">
+        <span class="nav-icon">🤖</span>
+        <span class="nav-label">App & alertes</span>
+        <span class="nav-check" id="check-app">✓</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('finances',this)">
+        <span class="nav-icon">💳</span>
+        <span class="nav-label">Finances & Xendit</span>
+        <span class="nav-check" id="check-finances">✓</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('staff',this)">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Staff assigné</span>
+        <span class="nav-check" id="check-staff">✓</span>
+      </div>
+    </div>
+
+    <div class="sidebar-links">
+      <a class="sidebar-link" onclick="alert('→ villa.html?id=surya&mode=agent')">→ Vue agence villa</a>
+      <a class="sidebar-link" onclick="alert('→ client.html?owner=jeanluc')">→ Dashboard Jean-Luc</a>
+      <a class="sidebar-link" onclick="alert('→ settings-client.html?id=jeanluc')">→ Settings client</a>
+      <div style="margin-top:20px;">
+        <button class="btn-danger" style="width:100%;padding:9px;font-size:9px;" onclick="if(confirm('Archiver cette villa ?')){}">Archiver la villa</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <div class="main-content">
+
+    <!-- ══ ONGLET 1 — INFOS & LOCALISATION ══ -->
+    <div class="tab-pane active" id="pane-localisation">
+      <div class="pane-title">Infos & <em>localisation</em></div>
+      <div class="pane-sub">Identité, photo de couverture, GPS</div>
+
+      <!-- BANDEAU AUDIT — visible si données importées -->
+      <div id="audit-banner" style="display:none;margin-bottom:20px;background:rgba(46,204,113,.05);border:1px solid rgba(46,204,113,.2);border-radius:12px;padding:18px 20px;">
+        <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--green-d);margin-bottom:12px;">✦ Données audit importées</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+          <div style="text-align:center;">
+            <div style="font-size:9px;color:var(--muted);margin-bottom:4px;">ADR moyen</div>
+            <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--gold);" id="ab-adr">—</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:9px;color:var(--muted);margin-bottom:4px;">Occupation</div>
+            <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--gold);" id="ab-occ">—</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:9px;color:var(--muted);margin-bottom:4px;">Net/mois</div>
+            <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--gold);" id="ab-rev">—</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:9px;color:var(--muted);margin-bottom:4px;">Période</div>
+            <div style="font-size:11px;color:var(--text);" id="ab-periode">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BULLE VILLA + NOM -->
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">📸</span>
+          <span class="card-header-title">Photo & identité</span>
+        </div>
+        <div class="card-body">
+
+          <!-- Preview bulle centrée -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0 22px;border-bottom:1px solid var(--border);margin-bottom:22px;">
+            <div id="sv-bubble" onclick="document.getElementById('sv-photo-upload').click()" style="width:100px;height:100px;border-radius:50%;border:2.5px solid var(--gold);background:var(--cream3);display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden;cursor:pointer;position:relative;box-shadow:0 0 22px rgba(139,105,20,.18);transition:all .2s;">
+              <div id="sv-bubble-inner" style="font-size:36px;">🌟</div>
+              <div style="position:absolute;inset:0;background:rgba(26,18,8,.45);border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;font-size:20px;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0">📸</div>
+            </div>
+            <input type="file" id="sv-photo-upload" accept="image/*" style="display:none;" onchange="onSvPhoto(this)">
+            <div style="font-size:9px;color:var(--muted);">Cliquer pour changer la photo de couverture</div>
+            <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--text);" id="sv-name-preview">Villa Surya</div>
+          </div>
+
+          <!-- Champs identité -->
+          <div class="form-grid">
+            <div class="form-group">
+              <div class="form-label">Nom de la villa</div>
+              <input class="form-input" id="sv-name-input" type="text" value="Villa Surya" oninput="markDirty();updateSidebarName(this.value);document.getElementById('sv-name-preview').textContent=this.value;">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Emoji / Icône</div>
+              <input class="form-input" type="text" value="🌟" maxlength="4" oninput="markDirty();document.getElementById('sidebar-icon').textContent=this.value;if(!svPhotoUrl)document.getElementById('sv-bubble-inner').textContent=this.value;">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Type</div>
+              <select class="form-select" onchange="markDirty()">
+                <option selected>Villa</option><option>Studio</option><option>Maison</option><option>Appartement</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Chambres</div>
+              <select class="form-select" id="sv-beds" onchange="markDirty()">
+                <option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6+</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Quartier</div>
+              <select class="form-select" id="sv-area" onchange="markDirty()">
+                <option>Canggu</option><option selected>Berawa</option><option>Seminyak</option><option>Pererenan</option><option>Echo Beach</option><option>Kuta</option><option>Autre</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Propriétaire</div>
+              <select class="form-select" onchange="markDirty()">
+                <option selected>Jean-Luc Martin</option><option>Sophie Dubois</option><option>Marc Leroy</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <div class="form-label">Adresse complète</div>
+              <input class="form-input" type="text" value="Jl. Pantai Berawa No. 12, Berawa, Canggu, Kuta Utara" oninput="markDirty()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHOTOS SUPPLÉMENTAIRES -->
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">🖼</span>
+          <span class="card-header-title">Photos supplémentaires</span>
+          <span class="card-header-action" onclick="alert('Sync photos Hostaway')">↻ Sync Hostaway</span>
+        </div>
+        <div class="card-body">
+          <div style="font-size:9px;color:var(--muted);margin-bottom:14px;line-height:1.9;">
+            La photo de couverture est définie ci-dessus. Ajoutez ici les photos additionnelles de la villa.<br>
+            Si Hostaway est connecté, les photos se synchronisent automatiquement.
+          </div>
+          <div class="photos-grid" id="photos-grid"></div>
+          <div style="font-size:9px;color:var(--muted);margin-top:12px;line-height:1.8;">
+            ★ = définir comme nouvelle cover · ✕ = supprimer · Drag pour réordonner · Compression auto 200-300kb
+          </div>
+        </div>
+      </div>
+
+      <!-- MAP -->
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">📍</span>
+          <span class="card-header-title">Localisation GPS</span>
+          <span class="card-header-action" id="gps-status-label">✓ Confirmé</span>
+        </div>
+        <div class="card-body">
+          <div class="map-flow">
+
+            <div class="map-search-bar">
+              <input class="map-search-input" id="map-search" type="text" placeholder="Ex : Villa Surya, Berawa, Bali..." onkeydown="if(event.key==='Enter')searchLocation()">
+              <button class="map-search-btn" onclick="searchLocation()">🔍 Localiser</button>
+            </div>
+
+            <div id="sv-search-results-wrap"></div>
+
+            <!-- Carte crosshair -->
+            <div class="map-container" style="position:relative;">
+              <div id="villa-map"></div>
+              <div id="sv-crosshair" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);z-index:500;pointer-events:none;">
+                <div id="sv-pin-icon" style="width:36px;height:36px;border-radius:50%;background:var(--gold);border:3px solid white;box-shadow:0 3px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;transition:transform .15s;">🌟</div>
+                <div style="width:2px;height:12px;background:var(--gold);margin:0 auto;opacity:.7;"></div>
+              </div>
+              <div class="map-overlay-hint" id="map-hint">Déplacer la carte pour centrer le pin sur la villa</div>
+              <button class="map-satellite-btn" onclick="toggleSatellite()">🛰 Vue satellite</button>
+            </div>
+
+            <div class="gps-readout">
+              <div class="gps-icon">📡</div>
+              <div class="gps-coords">
+                <div class="gps-lat" id="gps-display">-8.6503, 115.1384</div>
+                <div class="gps-label">Coordonnées GPS — déplacer la carte pour affiner</div>
+              </div>
+              <div>
+                <div class="gps-confirmed" id="gps-confirmed">✓ Position confirmée</div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <div class="form-label">Latitude</div>
+                <input class="form-input" id="gps-lat-input" type="text" value="-8.6503" oninput="updateMapFromInputs()">
+              </div>
+              <div class="form-group">
+                <div class="form-label">Longitude</div>
+                <input class="form-input" id="gps-lng-input" type="text" value="115.1384" oninput="updateMapFromInputs()">
+              </div>
+            </div>
+
+            <div style="font-size:9px;color:var(--muted);line-height:1.8;">
+              💡 Alimente la carte agence, la map guest PWA, et les distances plages & commerces.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOC CARACTÉRISTIQUES PREMIUM -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <span class="card-header-icon">✦</span>
+          <span class="card-header-title">Caractéristiques & positionnement</span>
+          <span style="margin-left:auto;font-size:10px;color:var(--muted);">Utilisé par Sofia · Pricelabs · AirDNA</span>
+        </div>
+        <div class="card-body" style="padding:22px;">
+
+          <!-- Surfaces -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+            <div class="form-group">
+              <div class="form-label">Surface villa (m²)</div>
+              <input class="form-input" type="number" id="v-surface-villa" placeholder="ex : 280" min="0" onchange="calcStandingSV()">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Surface terrain (m²)</div>
+              <input class="form-input" type="number" id="v-surface-terrain" placeholder="ex : 800" min="0">
+            </div>
+          </div>
+
+          <!-- SDB / Toilettes / Parking / Guests / Lits -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div class="form-group">
+              <div class="form-label">Salles de bain</div>
+              <input class="form-input" type="number" id="v-sdb" placeholder="ex : 3" min="0" max="20">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Toilettes</div>
+              <input class="form-input" type="number" id="v-toilettes" placeholder="ex : 4" min="0" max="20">
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div class="form-group">
+              <div class="form-label">Nb. guests max</div>
+              <input class="form-input" type="number" id="v-guests-max" placeholder="ex : 8" min="1" max="30">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Parking voiture</div>
+              <input class="form-input" type="number" id="v-parking" placeholder="ex : 2" min="0" max="10">
+              <div style="font-size:10px;color:var(--muted);margin-top:3px;">Scooter = nb. guests (auto)</div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Types de lits <span style="font-size:10px;color:var(--muted);text-transform:none;letter-spacing:0;">(plusieurs possibles)</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="sv-lits-wrap">
+              <div class="pill-multi" data-key="king" onclick="togglePillSV(this)">🛏 King</div>
+              <div class="pill-multi" data-key="queen" onclick="togglePillSV(this)">🛏 Queen</div>
+              <div class="pill-multi" data-key="double" onclick="togglePillSV(this)">🛏 Double</div>
+              <div class="pill-multi" data-key="twin" onclick="togglePillSV(this)">🛏 Twin</div>
+              <div class="pill-multi" data-key="single" onclick="togglePillSV(this)">🛏 Single</div>
+              <div class="pill-multi" data-key="bunk" onclick="togglePillSV(this)">🛏 Lits superposés</div>
+            </div>
+          </div>
+
+          <!-- Notes plateformes -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px;">
+            <div class="form-group">
+              <div class="form-label">Note Airbnb ★</div>
+              <input class="form-input" type="number" id="v-note-airbnb" placeholder="ex : 4.87" min="1" max="5" step="0.01" onchange="calcStandingSV()">
+              <div style="font-size:10px;color:var(--muted);margin-top:3px;">Sur 5.0</div>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Note Booking ★</div>
+              <input class="form-input" type="number" id="v-note-booking" placeholder="ex : 9.2" min="1" max="10" step="0.1" onchange="calcStandingSV()">
+              <div style="font-size:10px;color:var(--muted);margin-top:3px;">Sur 10.0</div>
+            </div>
+          </div>
+          <div id="sv-note-composite-line" style="display:none;margin-bottom:16px;padding:8px 12px;background:rgba(139,105,20,.05);border:1px solid var(--border);border-radius:8px;font-size:11px;">
+            Note composite Sofia : <strong id="sv-note-composite">—</strong> / 5.0
+          </div>
+
+          <!-- Piscine -->
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Piscine</div>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <label style="flex:1;cursor:pointer;"><input type="radio" name="piscine" value="privee" checked style="display:none;" onchange="calcStandingSV()"><div class="pill-radio active" id="pr-privee">🏊 Privée</div></label>
+              <label style="flex:1;cursor:pointer;"><input type="radio" name="piscine" value="partagee" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="pr-partagee">👥 Partagée</div></label>
+              <label style="flex:1;cursor:pointer;"><input type="radio" name="piscine" value="aucune" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="pr-aucune">✕ Aucune</div></label>
+            </div>
+          </div>
+
+          <!-- Vue -->
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Vue</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="vue" value="mer" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="vr-mer">🌊 Mer</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="vue" value="riziere" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="vr-riziere">🌾 Rizière</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="vue" value="jardin" checked style="display:none;" onchange="calcStandingSV()"><div class="pill-radio active" id="vr-jardin">🌿 Jardin</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="vue" value="standard" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="vr-standard">— Standard</div></label>
+            </div>
+          </div>
+
+          <!-- Style & caractère -->
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Style & caractère</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="moderne" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-moderne">🏗 Moderne</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="indo-renove" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-indo">🏛 Indo rénové</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="charme" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-charme">✨ Charme</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="basique" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-basique">🏠 Basique</div></label>
+            </div>
+          </div>
+
+          <!-- Situation -->
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Situation</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-situation" value="isolee" style="display:none;"><div class="pill-radio" id="svsit-isolee">🌿 Isolée</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-situation" value="complexe" style="display:none;"><div class="pill-radio" id="svsit-complexe">🏘 Complexe de villas</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-situation" value="residentiel" style="display:none;"><div class="pill-radio" id="svsit-resid">🏡 Résidentiel</div></label>
+            </div>
+          </div>
+
+          <!-- Ambiance quartier -->
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Ambiance quartier</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-ambiance" value="calme" style="display:none;"><div class="pill-radio" id="svamb-calme">🌙 Calme</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-ambiance" value="anime" style="display:none;"><div class="pill-radio" id="svamb-anime">🎉 Animé</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-ambiance" value="mixte" style="display:none;"><div class="pill-radio" id="svamb-mixte">⚖️ Mixte</div></label>
+            </div>
+          </div>
+
+          <!-- Proximité route -->
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Proximité route / bruit</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-route" value="calme" style="display:none;"><div class="pill-radio" id="svrt-calme">🔇 Ruelle calme</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-route" value="moyen" style="display:none;"><div class="pill-radio" id="svrt-moyen">🚗 Accès direct</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-route" value="bruyant" style="display:none;"><div class="pill-radio" id="svrt-bruyant">🔊 Route passante</div></label>
+            </div>
+          </div>
+
+          <!-- État général -->
+          <div class="form-group" style="margin-bottom:18px;">
+            <div class="form-label">État général</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-etat" value="neuf" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svet-neuf">✨ Neuf / rénové</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-etat" value="bon" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svet-bon">👍 Bon état</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-etat" value="moyen" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svet-moyen">🔧 À rafraîchir</div></label>
+            </div>
+          </div>
+
+          <!-- Standing calculé -->
+          <div style="background:rgba(139,105,20,.05);border:1px solid rgba(139,105,20,.2);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+            <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;">✦ Standing calculé par Sofia</div>
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="flex:1;">
+                <input type="range" id="sv-standing-slider" min="0" max="100" value="50" oninput="onStandingSliderSV(this.value)" style="width:100%;accent-color:var(--gold);">
+                <div style="display:flex;justify-content:space-between;margin-top:4px;">
+                  <span style="font-size:10px;color:var(--muted);">Standard</span>
+                  <span style="font-size:10px;color:var(--muted);">Supérieur</span>
+                  <span style="font-size:10px;color:var(--muted);">Premium</span>
+                  <span style="font-size:10px;color:var(--gold);font-weight:700;">✦ Luxe</span>
+                </div>
+              </div>
+              <div style="text-align:center;min-width:90px;">
+                <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--gold);" id="sv-standing-label">Supérieur</div>
+                <div style="font-size:10px;color:var(--muted);" id="sv-standing-score">score 50</div>
+              </div>
+            </div>
+            <div style="font-size:10px;color:var(--muted);margin-top:8px;" id="sv-standing-hint">Calculé depuis tes critères — tu peux ajuster</div>
+          </div>
+
+          <!-- Atouts spéciaux -->
+          <div class="form-group">
+            <div class="form-label">Atouts spéciaux</div>
+            <textarea class="form-input" id="v-carac-speciales" rows="2"
+              placeholder="ex : rooftop panoramique, cuisine professionnelle, salle ciné, jacuzzi, accès direct rizière…"
+              style="resize:vertical;"></textarea>
+            <div style="font-size:10px;color:var(--muted);margin-top:4px;">Enrichit l'analyse Sofia et le ratio premium Pricelabs</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BLOC 2 — STYLE & AMBIANCE -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><span class="card-header-icon">🎭</span><span class="card-header-title">Style & ambiance</span></div>
+        <div class="card-body" style="padding:22px;">
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Clientèle cible <span style="font-size:10px;color:var(--muted);text-transform:none;letter-spacing:0;">(plusieurs possibles)</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="sv-profil-wrap">
+              <div class="pill-multi" data-key="zen" onclick="togglePillSV(this)">🧘 Zen & wellness</div>
+              <div class="pill-multi" data-key="familiale" onclick="togglePillSV(this)">👨‍👩‍👧 Familiale</div>
+              <div class="pill-multi" data-key="festif" onclick="togglePillSV(this)">🎉 Festif</div>
+              <div class="pill-multi" data-key="romantique" onclick="togglePillSV(this)">💑 Romantique</div>
+              <div class="pill-multi" data-key="bobo" onclick="togglePillSV(this)">🌿 Bobo / éco</div>
+              <div class="pill-multi" data-key="surf" onclick="togglePillSV(this)">🏄 Surf & outdoor</div>
+              <div class="pill-multi" data-key="nomad" onclick="togglePillSV(this)">💼 Digital nomad</div>
+              <div class="pill-multi" data-key="luxe" onclick="togglePillSV(this)">✨ Luxe & exclusif</div>
+            </div>
+            <div style="font-size:10px;color:var(--orange);margin-top:6px;">⚠️ Festif = fêtes acceptées — à valider avec le propriétaire</div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <div class="form-label">Style architectural</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="moderne" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-moderne">🏗 Moderne / contemporain</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="indo-traditionnel" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-indo">🏛 Indo traditionnel</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="indo-moderne" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-indo-mod">🏯 Indo-moderne</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="tropical" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-tropical">🌴 Tropical / naturel</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="minimaliste" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-minimal">◻ Minimaliste</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="rustique" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-rustique">🪵 Rustique / bois</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-style" value="basique" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svstl-basique">🏠 Fonctionnel</div></label>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <div class="form-label">Décennie de construction</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-decade" value="2000" style="display:none;"><div class="pill-radio" id="svdc-2000">Années 2000</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-decade" value="2010" style="display:none;"><div class="pill-radio" id="svdc-2010">Années 2010</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-decade" value="2015" style="display:none;"><div class="pill-radio" id="svdc-2015">2015–2019</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-decade" value="2020" style="display:none;"><div class="pill-radio" id="svdc-2020">✨ 2020+</div></label>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <div class="form-label">État général</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-etat" value="neuf" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svet-neuf">✨ Neuf / rénové récent</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-etat" value="bon" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svet-bon">👍 Bien entretenu</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-etat" value="moyen" style="display:none;" onchange="calcStandingSV()"><div class="pill-radio" id="svet-moyen">🔧 À rafraîchir</div></label>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:10px;">
+              <label class="toggle-switch" style="flex-shrink:0;"><input type="checkbox" id="sv-entretien-regulier" onchange="markDirty()"><span class="toggle-slider"></span></label>
+              <span style="font-size:11px;color:var(--muted);">Entretien régulier en cours</span>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <div class="form-label">Situation</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-situation" value="isolee" style="display:none;"><div class="pill-radio" id="svsit-isolee">🌿 Isolée</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-situation" value="complexe" style="display:none;"><div class="pill-radio" id="svsit-complexe">🏘 Complexe de villas</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-situation" value="residentiel" style="display:none;"><div class="pill-radio" id="svsit-resid">🏡 Résidentiel</div></label>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <div class="form-label">Ambiance quartier</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-ambiance" value="calme" style="display:none;"><div class="pill-radio" id="svamb-calme">🌙 Calme</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-ambiance" value="anime" style="display:none;"><div class="pill-radio" id="svamb-anime">🎉 Animé</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-ambiance" value="mixte" style="display:none;"><div class="pill-radio" id="svamb-mixte">⚖️ Mixte</div></label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">Proximité route / bruit</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-route" value="calme" style="display:none;"><div class="pill-radio" id="svrt-calme">🔇 Ruelle calme</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-route" value="moyen" style="display:none;"><div class="pill-radio" id="svrt-moyen">🚗 Accès direct</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-route" value="bruyant" style="display:none;"><div class="pill-radio" id="svrt-bruyant">🔊 Route passante</div></label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BLOC 3 — ÉQUIPEMENTS -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><span class="card-header-icon">🛠</span><span class="card-header-title">Équipements</span></div>
+        <div class="card-body" style="padding:22px;">
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <div class="form-label">Salon</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-salon" value="ouvert" style="display:none;"><div class="pill-radio" id="svsl-ouvert">🌬 Ouvert (bali style)</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-salon" value="semi" style="display:none;"><div class="pill-radio" id="svsl-semi">🪟 Semi-ouvert</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-salon" value="ferme" style="display:none;"><div class="pill-radio" id="svsl-ferme">❄️ Fermé / climatisé</div></label>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <div class="form-label">Climatisation</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-aircon" value="chambres" style="display:none;"><div class="pill-radio" id="svac-chambres">🛏 Chambres uniquement</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-aircon" value="plus-living" style="display:none;"><div class="pill-radio" id="svac-living">🛋 + Living room</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-aircon" value="full" style="display:none;"><div class="pill-radio" id="svac-full">✅ Toute la villa</div></label>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <div class="form-label">TV</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-tv" value="aucune" style="display:none;"><div class="pill-radio" id="svtv-aucune">✕ Aucune</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-tv" value="salon" style="display:none;"><div class="pill-radio" id="svtv-salon">📺 Salon uniquement</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-tv" value="chambres" style="display:none;"><div class="pill-radio" id="svtv-chambres">🛏 Toutes les chambres</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-tv" value="full" style="display:none;"><div class="pill-radio" id="svtv-full">✅ Salon + toutes chambres</div></label>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <div class="form-label">Coffres-forts</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-coffre" value="aucun" style="display:none;"><div class="pill-radio" id="svcf-aucun">✕ Aucun</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-coffre" value="partiel" style="display:none;"><div class="pill-radio" id="svcf-partiel">🔒 Quelques chambres</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-coffre" value="toutes" style="display:none;"><div class="pill-radio" id="svcf-toutes">🔐 Toutes les chambres</div></label>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Cuisine</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <label style="cursor:pointer;"><input type="radio" name="sv-cuisine" value="fermee" style="display:none;"><div class="pill-radio" id="svcu-fermee">🍳 Fermée</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-cuisine" value="ouverte" style="display:none;"><div class="pill-radio" id="svcu-ouverte">🌿 Ouverte / extérieure</div></label>
+              <label style="cursor:pointer;"><input type="radio" name="sv-cuisine" value="semi" style="display:none;"><div class="pill-radio" id="svcu-semi">⚖️ Semi-ouverte</div></label>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Équipements lifestyle <span style="font-size:10px;color:var(--muted);text-transform:none;letter-spacing:0;">(plusieurs possibles)</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="sv-equip-wrap">
+              <div class="pill-multi" data-key="yoga" onclick="togglePillSV(this)">🧘 Yoga deck</div>
+              <div class="pill-multi" data-key="gym" onclick="togglePillSV(this)">💪 Fitness / gym</div>
+              <div class="pill-multi" data-key="velos" onclick="togglePillSV(this)">🚲 Vélos</div>
+              <div class="pill-multi" data-key="surf-storage" onclick="togglePillSV(this)">🏄 Surf storage</div>
+              <div class="pill-multi" data-key="cowork" onclick="togglePillSV(this)">💻 Coworking</div>
+              <div class="pill-multi" data-key="jeux" onclick="togglePillSV(this)">🧸 Salle jeux enfants</div>
+              <div class="pill-multi" data-key="cinema" onclick="togglePillSV(this)">🎬 Home cinéma</div>
+              <div class="pill-multi" data-key="bbq" onclick="togglePillSV(this)">🔥 BBQ / outdoor kitchen</div>
+              <div class="pill-multi" data-key="icebath" onclick="togglePillSV(this)">🧊 Ice bath</div>
+              <div class="pill-multi" data-key="sauna" onclick="togglePillSV(this)">🌡 Sauna</div>
+              <div class="pill-multi" data-key="hifi" onclick="togglePillSV(this)">🔊 Chaîne hifi</div>
+              <div class="pill-multi" data-key="pooltable" onclick="togglePillSV(this)">🎱 Billard</div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <div class="form-label">Équipements standard <span style="font-size:10px;color:var(--muted);text-transform:none;letter-spacing:0;">(coche ce qui est présent)</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="sv-std-wrap">
+              <div class="pill-multi active" data-key="aircon-ch" onclick="togglePillSV(this)">❄️ Aircon chambres</div>
+              <div class="pill-multi" data-key="aircon-liv" onclick="togglePillSV(this)">❄️ Aircon living</div>
+              <div class="pill-multi" data-key="four" onclick="togglePillSV(this)">🫕 Four</div>
+              <div class="pill-multi" data-key="lave-linge" onclick="togglePillSV(this)">👕 Lave-linge</div>
+              <div class="pill-multi" data-key="lave-vaisselle" onclick="togglePillSV(this)">🍽 Lave-vaisselle</div>
+              <div class="pill-multi" data-key="baignoire" onclick="togglePillSV(this)">🛁 Baignoire</div>
+              <div class="pill-multi" data-key="netflix" onclick="togglePillSV(this)">📺 Netflix / streaming</div>
+              <div class="pill-multi" data-key="chauffe-eau" onclick="togglePillSV(this)">🚿 Eau chaude</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">Atouts spéciaux</div>
+            <textarea class="form-input" id="v-carac-speciales-equip" rows="2"
+              placeholder="ex : rooftop, jacuzzi, salle de méditation, accès direct rizière…"
+              style="resize:vertical;"></textarea>
+          </div>
+
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-ghost">Annuler</button>
+        <button class="btn-primary" onclick="saveSection('Localisation')">Enregistrer</button>
+      </div>
+    </div>
+
+    <!-- ══ ONGLET 2 — PRICING & PLATEFORMES ══ -->
+    <div class="tab-pane" id="pane-pricing">
+      <div class="pane-title">Pricing & <em>plateformes</em></div>
+      <div class="pane-sub">Tarifs, listings Airbnb / Booking, Pricelabs, Hostaway</div>
+
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">💰</span>
+          <span class="card-header-title">Tarifs de base</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid-3">
+            <div class="form-group">
+              <div class="form-label">Prix minimum (floor)</div>
+              <input class="form-input" type="text" value="$180" oninput="markDirty()">
+              <div class="form-hint">Pricelabs ne descendra jamais en dessous</div>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Prix basse saison</div>
+              <input class="form-input" type="text" value="$220" oninput="markDirty()">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Prix haute saison</div>
+              <input class="form-input" type="text" value="$380" oninput="markDirty()">
+            </div>
+          </div>
+          <div class="form-hint" style="margin-top:12px;">💡 Ces prix alimentent Pricelabs comme référence. Pricelabs ajuste ensuite selon le marché, dans les limites définies ici.</div>
+          <div class="section-divider" style="margin-top:24px;">Last-minute</div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <div class="form-label">Prix last-minute <code style="font-size:9px;background:rgba(139,105,20,.1);padding:1px 5px;border-radius:4px;">lm_price</code></div>
+              <input class="form-input" type="number" id="sv-lm-price" value="70" oninput="markDirty()">
+              <div class="form-hint">Nuits J+1 et J+2 uniquement · Laisser vide = 70% de l'ADR automatiquement</div>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Fenêtre last-minute</div>
+              <input class="form-input" value="J+1 — J+2" disabled style="opacity:.5;cursor:not-allowed;">
+              <div class="form-hint">Fixe — réglé au niveau agence</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">🔗</span>
+          <span class="card-header-title">Plateformes</span>
+        </div>
+        <div class="card-body tight">
+          <div style="padding:16px 20px;">
+            <div class="platform-row">
+              <div class="platform-logo">🏠</div>
+              <div class="platform-info">
+                <div class="platform-name">Airbnb</div>
+                <div class="platform-id">Listing ID : 12345678</div>
+              </div>
+              <div style="flex:1;padding:0 12px;">
+                <input class="form-input" type="text" value="12345678" placeholder="Airbnb Listing ID" oninput="markDirty()" style="width:100%;">
+              </div>
+              <span class="platform-status ok">Connecté</span>
+            </div>
+            <div class="platform-row">
+              <div class="platform-logo">📘</div>
+              <div class="platform-info">
+                <div class="platform-name">Booking.com</div>
+                <div class="platform-id">Property ID : —</div>
+              </div>
+              <div style="flex:1;padding:0 12px;">
+                <input class="form-input" type="text" placeholder="Booking.com Property ID" oninput="markDirty()" style="width:100%;">
+              </div>
+              <span class="platform-status missing">Non renseigné</span>
+            </div>
+            <div class="platform-row">
+              <div class="platform-logo">🗝️</div>
+              <div class="platform-info">
+                <div class="platform-name">Hostaway</div>
+                <div class="platform-id">Property ID : HW-9923</div>
+              </div>
+              <div style="flex:1;padding:0 12px;">
+                <input class="form-input" type="text" value="HW-9923" placeholder="Hostaway Property ID" oninput="markDirty()" style="width:100%;">
+              </div>
+              <span class="platform-status ok">Connecté</span>
+            </div>
+            <div class="platform-row" style="border-bottom:none;">
+              <div class="platform-logo">📊</div>
+              <div class="platform-info">
+                <div class="platform-name">Pricelabs</div>
+                <div class="platform-id">Lien listing Pricelabs</div>
+              </div>
+              <div style="flex:1;padding:0 12px;">
+                <input class="form-input" type="text" value="https://app.pricelabs.co/pricing?listing=12345678" placeholder="URL Pricelabs" oninput="markDirty()" style="width:100%;">
+              </div>
+              <span class="platform-status ok">Connecté</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-ghost">Annuler</button>
+        <button class="btn-primary" onclick="saveSection('Pricing')">Enregistrer</button>
+      </div>
+    </div>
+
+    <!-- ══ ONGLET 3 — APP & ALERTES ══ -->
+    <div class="tab-pane" id="pane-app">
+      <div class="pane-title">App & <em>alertes</em></div>
+      <div class="pane-sub">Comportement Sofia pour cette villa — overrides du client</div>
+
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">🚦</span>
+          <span class="card-header-title">Seuils d'alerte — override villa</span>
+        </div>
+        <div class="card-body">
+          <div style="font-size:9px;color:var(--muted);margin-bottom:16px;padding:10px 12px;background:rgba(139,105,20,.05);border-radius:6px;line-height:1.8;">
+            ⬆ Hérite de Jean-Luc : Auto &lt;500k · Orange &lt;2M · Rouge &gt;5M<br>
+            Cocher un champ pour définir un override spécifique à Surya
+          </div>
+          <div class="threshold-grid">
+            <div class="threshold-box">
+              <div class="thr-dot auto"></div>
+              <div class="thr-label">Auto · vert</div>
+              <input class="thr-input" type="text" placeholder="Hérité : 500.000 IDR" oninput="markDirty()">
+              <div class="thr-desc">Laisser vide = utilise le seuil du client</div>
+            </div>
+            <div class="threshold-box">
+              <div class="thr-dot warn"></div>
+              <div class="thr-label">Validation · orange</div>
+              <input class="thr-input" type="text" placeholder="Hérité : 2.000.000 IDR" oninput="markDirty()">
+              <div class="thr-desc">Laisser vide = utilise le seuil du client</div>
+            </div>
+            <div class="threshold-box">
+              <div class="thr-dot stop"></div>
+              <div class="thr-label">Proprio · rouge</div>
+              <input class="thr-input" type="text" value="3.000.000 IDR" oninput="markDirty()">
+              <div class="thr-desc thr-override">⚡ Override actif — différent du client</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">🤖</span>
+          <span class="card-header-title">Comportement Sofia — cette villa</span>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom:20px;">
+            <div class="form-label" style="margin-bottom:10px;">Niveau de reporting</div>
+            <div class="detail-levels">
+              <button class="dl-btn" onclick="setDetail(this)">Minimal</button>
+              <button class="dl-btn active" onclick="setDetail(this)">Standard</button>
+              <button class="dl-btn" onclick="setDetail(this)">Détaillé</button>
+            </div>
+            <div class="form-hint" style="margin-top:8px;">Override du réglage client pour cette villa uniquement</div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Sofia répond aux guests</div>
+              <div class="toggle-sub">Sofia gère les messages guests Airbnb / WhatsApp pour cette villa</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked onchange="markDirty()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Suggestions Pricelabs dans le feed</div>
+              <div class="toggle-sub">Affiche les recommandations de prix pour cette villa</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked onchange="markDirty()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Alerte last-minute automatique</div>
+              <div class="toggle-sub">Sofia bascule en tarif last-minute si dispo J-3 non bookée</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked onchange="markDirty()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Paiement PLN automatique</div>
+              <div class="toggle-sub">Sofia paie l'électricité et envoie le token au guest</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" onchange="markDirty()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-ghost">Annuler</button>
+        <button class="btn-primary" onclick="saveSection('App & alertes')">Enregistrer</button>
+      </div>
+    </div>
+
+    <!-- ══ ONGLET 4 — FINANCES & XENDIT ══ -->
+    <div class="tab-pane" id="pane-finances">
+      <div class="pane-title">Finances & <em>Xendit</em></div>
+      <div class="pane-sub">Wallet Xendit sub-account · balance · commission · seuils</div>
+
+      <!-- XENDIT SUB-ACCOUNT -->
+      <div class="xendit-box">
+        <div class="xendit-box-header">
+          <div class="xendit-box-icon">💳</div>
+          <div>
+            <div class="xendit-box-title">Wallet Xendit — Villa Surya</div>
+            <div class="xendit-box-sub">Sub-account OWNED rattaché à Jean-Luc Martin (master)</div>
+          </div>
+          <div class="xendit-box-status connected">Actif</div>
+        </div>
+        <div class="xendit-id">
+          <span>xw_surya_64f9a2b3c4d5e6f7</span>
+          <span class="xendit-id-copy" onclick="navigator.clipboard.writeText('xw_surya_64f9a2b3c4d5e6f7');this.textContent='✓ Copié'">Copier</span>
+        </div>
+        <div class="xendit-balance">
+          <div class="xendit-balance-val">Rp 1.240.000</div>
+          <div class="xendit-balance-lbl">Balance disponible</div>
+        </div>
+        <div style="font-size:9px;color:var(--muted);margin-top:8px;line-height:1.8;">
+          Dernière transaction : PLN token 150k IDR · aujourd'hui 09:14<br>
+          Prochaine consolidation vers Jean-Luc : le 5 du mois
+        </div>
+      </div>
+
+      <!-- SI PAS DE WALLET → CREATE BTN -->
+      <div id="xendit-create-zone" style="display:none;">
+        <button class="xendit-create-btn" onclick="createXenditSubAccount()">
+          <span>💳</span> Créer le wallet Xendit pour cette villa
+        </button>
+        <div style="font-size:9px;color:var(--muted);margin-top:8px;text-align:center;line-height:1.8;">
+          1 appel API · sub-account OWNED rattaché à Jean-Luc · balance réelle chez Xendit
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">💰</span>
+          <span class="card-header-title">Commission — override villa</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <div class="form-label">Commission (%)</div>
+              <input class="form-input" type="number" placeholder="Héritée du client : 15%" oninput="markDirty()">
+              <div class="form-hint">Laisser vide = utilise la commission de Jean-Luc</div>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Seuil validation auto dépenses</div>
+              <input class="form-input" type="text" value="500.000 IDR" oninput="markDirty()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">📊</span>
+          <span class="card-header-title">Historique ledger</span>
+          <span class="card-header-action" onclick="alert('Export CSV ledger Villa Surya')">Export CSV</span>
+        </div>
+        <div class="card-body tight">
+          <div id="ledger-preview" style="font-size:10px;">
+            <!-- JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAXES & COMPTABILITÉ ── -->
+      <div class="section-divider">Taxes & comptabilité</div>
+
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">🧾</span>
+          <span class="card-header-title">Profil fiscal — Villa Surya</span>
+          <span class="card-header-action" onclick="window.location.href='taxes.html?villa='+villaId">→ Voir comptabilité complète</span>
+        </div>
+        <div class="card-body">
+          <div style="font-size:9px;color:var(--muted);margin-bottom:16px;padding:10px 12px;background:rgba(139,105,20,.05);border-radius:6px;line-height:1.9;">
+            ⬆ Hérite du profil fiscal de Jean-Luc · Cocher un champ pour définir un override spécifique à Surya
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom:16px;">
+            <div class="form-group">
+              <div class="form-label">PBJT — Taxe hébergement</div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input class="form-input" type="number" placeholder="Hérité : 10%" id="sv-pbjt" oninput="markDirty()" style="flex:1;">
+                <span style="font-size:11px;color:var(--muted);">%</span>
+              </div>
+              <div class="form-hint">Collectée sur le loyer brut · déclaration mensuelle</div>
+            </div>
+            <div class="form-group">
+              <div class="form-label">PPh final — Revenu proprio</div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input class="form-input" type="number" placeholder="Hérité : 10%" id="sv-pph" oninput="markDirty()" style="flex:1;">
+                <span style="font-size:11px;color:var(--muted);">%</span>
+              </div>
+              <div class="form-hint">Art. 4(2) · sur revenus bruts · annuel</div>
+            </div>
+            <div class="form-group">
+              <div class="form-label">PPN / TVA</div>
+              <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="sv-ppn" onchange="markDirty()">
+                  <span class="toggle-slider"></span>
+                </label>
+                <span style="font-size:10px;color:var(--muted);">Désactivée (recommandé)</span>
+              </div>
+              <div class="form-hint">Activer si PKP enregistré · 11%</div>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:0;">
+            <div class="form-group">
+              <div class="form-label">Fréquence déclaration PBJT</div>
+              <select class="form-select" id="sv-pbjt-freq" onchange="markDirty()">
+                <option value="">Héritée du client</option>
+                <option value="mensuelle">Mensuelle</option>
+                <option value="trimestrielle">Trimestrielle</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Envoi déclaration automatique</div>
+              <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+                <label class="toggle-switch">
+                  <input type="checkbox" checked onchange="markDirty()">
+                  <span class="toggle-slider"></span>
+                </label>
+                <span style="font-size:10px;color:var(--muted);">Sofia prépare + envoie en temps voulu</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Résumé taxes calculées (lecture seule, alimente taxes.html) -->
+      <div style="display:flex;gap:10px;padding:14px 18px;background:rgba(139,105,20,.04);border:1px solid var(--border);border-radius:12px;margin-bottom:20px;">
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">PBJT ce mois</div>
+          <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--gold);" id="sv-tax-pbjt-val">Rp 480.000</div>
+        </div>
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">PPh estimé (année)</div>
+          <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--gold);" id="sv-tax-pph-val">Rp 4.200.000</div>
+        </div>
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Net après taxes</div>
+          <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--green-d);" id="sv-tax-net-val">$3 782</div>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <button style="font-size:9px;letter-spacing:.5px;padding:7px 12px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;" onclick="window.location.href='taxes.html?villa='+villaId">Détails →</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-ghost">Annuler</button>
+        <button class="btn-primary" onclick="saveSection('Finances')">Enregistrer</button>
+      </div>
+    </div>
+
+    <!-- ══ ONGLET 5 — STAFF ASSIGNÉ ══ -->
+    <div class="tab-pane" id="pane-staff">
+      <div class="pane-title">Staff <em>assigné</em></div>
+      <div class="pane-sub">Équipe dédiée à Villa Surya — contacts directs</div>
+
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">👥</span>
+          <span class="card-header-title">Équipe</span>
+          <span class="card-header-action" onclick="alert('Ajouter un membre de staff')">+ Ajouter</span>
+        </div>
+        <div class="card-body tight">
+          <div id="staff-list">
+            <!-- JS -->
+          </div>
+          <div class="add-staff-row" onclick="alert('→ Choisir un staff existant ou créer nouveau')">
+            ＋ Assigner un staff à cette villa
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="card-header">
+          <span class="card-header-icon">🔑</span>
+          <span class="card-header-title">Accès & clés</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <div class="form-label">Code entrée / Digicode</div>
+              <input class="form-input" type="text" value="HK#4721" oninput="markDirty()">
+              <div class="form-hint">Visible uniquement par le staff assigné et l'agence</div>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Code WiFi</div>
+              <input class="form-input" type="text" value="SuryaBali2024" oninput="markDirty()">
+              <div class="form-hint">Envoyé automatiquement au guest à l'arrivée</div>
+            </div>
+            <div class="form-group full">
+              <div class="form-label">Instructions d'accès (pour le staff)</div>
+              <textarea class="form-input" rows="3" style="resize:vertical;line-height:1.7;" oninput="markDirty()">Portail coulissant à gauche. Clé de secours chez Wayan (voisin de droite). Compteur électrique dans la remise au fond du jardin.</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-ghost">Annuler</button>
+        <button class="btn-primary" onclick="saveSection('Staff')">Enregistrer</button>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /page-layout -->
+
+<!-- SAVE BAR -->
+<div class="save-bar" id="save-bar">
+  <div class="save-bar-info"><strong>Modifications non enregistrées</strong></div>
+  <div class="save-bar-btns">
+    <button class="btn-ghost" onclick="discardChanges()">Annuler</button>
+    <button class="btn-primary" onclick="saveSection('tout')">Enregistrer</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ── PILL RADIO ──
+document.querySelectorAll('input[type=radio]').forEach(r=>{
+  r.addEventListener('change',()=>{
+    const name=r.name;
+    document.querySelectorAll(`input[name="${name}"]`).forEach(rb=>{
+      const pill=rb.closest('label')?.querySelector('.pill-radio');
+      if(pill) pill.classList.remove('active');
+    });
+    const active=r.closest('label')?.querySelector('.pill-radio');
+    if(active) active.classList.add('active');
+  });
+});
+
+// ── MULTI-SELECT PILLS ──
+function togglePillSV(el){ el.classList.toggle('active'); markDirty(); }
+
+// ── STANDING CALCULÉ SETTINGS-VILLA ──
+const SV_STANDING_LABELS=['Standard','Standard+','Supérieur','Supérieur+','Premium','Premium+','✦ Luxe'];
+function calcStandingSV(){
+  let score=0;
+  const pisc=document.querySelector('input[name="piscine"]:checked')?.value;
+  if(pisc==='privee') score+=20; else if(pisc==='partagee') score+=8;
+  const vue=document.querySelector('input[name="vue"]:checked')?.value;
+  if(vue==='mer') score+=20; else if(vue==='riziere') score+=12; else if(vue==='jardin') score+=6;
+  const style=document.querySelector('input[name="sv-style"]:checked')?.value;
+  if(style==='moderne'||style==='charme') score+=15; else if(style==='indo-renove') score+=10;
+  const etat=document.querySelector('input[name="sv-etat"]:checked')?.value;
+  if(etat==='neuf') score+=15; else if(etat==='bon') score+=8;
+  const airbnb=parseFloat(document.getElementById('v-note-airbnb')?.value||0);
+  const booking=parseFloat(document.getElementById('v-note-booking')?.value||0);
+  let noteComp=null;
+  if(airbnb>0&&booking>0) noteComp=Math.round((airbnb*0.6+(booking/10*5)*0.4)*100)/100;
+  else if(airbnb>0) noteComp=airbnb;
+  else if(booking>0) noteComp=Math.round(booking/10*5*100)/100;
+  if(noteComp){
+    score+=Math.round((noteComp-3)*15);
+    document.getElementById('sv-note-composite-line').style.display='block';
+    document.getElementById('sv-note-composite').textContent=noteComp.toFixed(2);
+  } else {
+    document.getElementById('sv-note-composite-line').style.display='none';
+  }
+  score=Math.max(0,Math.min(100,score));
+  document.getElementById('sv-standing-slider').value=score;
+  onStandingSliderSV(score,true);
+  markDirty();
+}
+function onStandingSliderSV(val,fromCalc){
+  val=parseInt(val);
+  const idx=Math.min(6,Math.floor(val/100*7));
+  document.getElementById('sv-standing-label').textContent=SV_STANDING_LABELS[idx];
+  document.getElementById('sv-standing-score').textContent='score '+val+'/100';
+  document.getElementById('sv-standing-hint').textContent=fromCalc?'Calculé depuis tes critères — tu peux ajuster':'Ajusté manuellement';
+}
+onStandingSliderSV(50);
+
+// ── URL PARAMS ──
+const params = new URLSearchParams(window.location.search);
+const villaId = params.get('id') || 'new';
+const isNew = params.get('new') === '1';
+
+// ── INIT DEPUIS PARAMS URL ──
+(function(){
+  const name    = params.get('name');
+  const beds    = params.get('beds');
+  const area    = params.get('area');
+  const lat     = params.get('lat');
+  const lng     = params.get('lng');
+
+  // Nom
+  if(name){
+    const els = ['villa-title-name','sidebar-name','sv-name-preview','sv-name-input'];
+    els.forEach(id=>{ const el=document.getElementById(id); if(el){ if(el.tagName==='INPUT') el.value=name; else el.textContent=name; }});
+  }
+
+  // Badge nouveau
+  if(isNew){
+    const b=document.getElementById('new-badge');
+    if(b) b.style.display='inline-flex';
+  }
+
+  // Chambres
+  if(beds){
+    const el=document.getElementById('sv-beds');
+    if(el) el.value=beds;
+  }
+
+  // Quartier
+  if(area){
+    const el=document.getElementById('sv-area');
+    if(el) el.value=area;
+  }
+
+  // GPS
+  if(lat && lng){
+    const elLat=document.getElementById('sv-lat');
+    const elLng=document.getElementById('sv-lng');
+    if(elLat) elLat.value=parseFloat(lat).toFixed(6);
+    if(elLng) elLng.value=parseFloat(lng).toFixed(6);
+  }
+
+  // Caractéristiques Pricelabs
+  const fields=['surf_villa','surf_terrain','sdb','toilettes','parking','carac'];
+  const ids=['v-surface-villa','v-surface-terrain','v-sdb','v-toilettes','v-parking','v-carac-speciales'];
+  fields.forEach((f,i)=>{
+    const v=params.get(f);
+    if(v){ const el=document.getElementById(ids[i]); if(el) el.value=v; }
+  });
+
+  // Piscine / Vue / Standing — pills
+  ['piscine','vue','standing'].forEach(name=>{
+    const v=params.get(name);
+    if(v){
+      const r=document.querySelector(`input[name="${name}"][value="${v}"]`);
+      if(r){ r.checked=true; r.dispatchEvent(new Event('change')); }
+    }
+  });
+
+  // Données audit
+  const adr=params.get('adr_usd');
+  const occ=params.get('occupancy');
+  const revMensuel=params.get('revenu_mensuel_usd');
+  const debut=params.get('periode_debut');
+  const fin=params.get('periode_fin');
+  if(adr||occ||revMensuel){
+    const banner=document.getElementById('audit-banner');
+    if(banner){
+      banner.style.display='block';
+      if(adr) document.getElementById('ab-adr').textContent='$'+Math.round(adr)+'/nuit';
+      if(occ) document.getElementById('ab-occ').textContent=occ+'%';
+      if(revMensuel) document.getElementById('ab-rev').textContent='$'+Math.round(revMensuel)+'/mois';
+      if(debut&&fin) document.getElementById('ab-periode').textContent=debut+' → '+fin;
+    }
+  }
+})();
+
+function goBack(){
+  const clientId = params.get('client');
+  const fromVilla = params.get('from') || params.get('id');
+  if(clientId) window.location.href='settings-client.html?id='+clientId;
+  else if(fromVilla) window.location.href='villa_light.html?id='+fromVilla;
+  else window.location.href='client_jean_loup.html';
+}
+
+// ── LOAD FROM localStorage ──
+(function(){
+  try{
+    var key='hk_villa_'+villaId;
+    var raw=localStorage.getItem(key);
+    if(!raw) return;
+    var d=JSON.parse(raw);
+    if(d.lm_price!=null){var el=document.getElementById('sv-lm-price');if(el)el.value=d.lm_price;}
+    // Also check direct key
+    var directLM=localStorage.getItem('hk_lm_'+villaId);
+    if(directLM&&d.lm_price==null){var el=document.getElementById('sv-lm-price');if(el)el.value=directLM;}
+    if(d.pbjt_pct!=null){var el=document.getElementById('sv-pbjt');if(el)el.value=d.pbjt_pct;}
+    if(d.pph_pct!=null){var el=document.getElementById('sv-pph');if(el)el.value=d.pph_pct;}
+    if(d.ppn!=null){var el=document.getElementById('sv-ppn');if(el)el.checked=d.ppn;}
+    if(d.pbjt_freq){var el=document.getElementById('sv-pbjt-freq');if(el)el.value=d.pbjt_freq;}
+    if(d.name){
+      var els=['sv-name-input','sv-name-preview','sidebar-name','villa-title-name'];
+      els.forEach(function(id){var el=document.getElementById(id);if(el){if(el.tagName==='INPUT')el.value=d.name;else el.textContent=d.name;}});
+    }
+    // Show saved indicator
+    var sb=document.getElementById('save-bar');
+    if(sb){var info=document.createElement('span');info.style.cssText='font-size:10px;opacity:.6;margin-left:auto;';info.textContent='Chargé depuis sauvegarde';sb.appendChild(info);}
+  }catch(e){console.warn('localStorage load failed',e);}
+})();
+
+// ── TABS ──
+const TABS=['localisation','pricing','app','finances','staff'];
+function switchTab(id,navEl){
+  TABS.forEach(t=>document.getElementById('pane-'+t).classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  navEl.classList.add('active');
+  if(id==='localisation' && !mapReady) initMap();
+}
+
+// ── PHOTO COVER ──
+let svPhotoUrl = null;
+function onSvPhoto(inp){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    svPhotoUrl=e.target.result;
+    document.getElementById('sv-bubble-inner').innerHTML=`<img src="${svPhotoUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    // Pin map = photo
+    const pin=document.getElementById('sv-pin-icon');
+    if(pin){pin.style.fontSize='0';pin.style.overflow='hidden';pin.innerHTML=`<img src="${svPhotoUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;}
+    markDirty();
+  };
+  r.readAsDataURL(f);
+}
+
+// ── MAP LEAFLET ──
+let map, marker, mapReady=false, satelliteMode=false;
+let currentLat=-8.6503, currentLng=115.1384;
+const TILE_STREET='https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+const TILE_SAT='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+let tileLayer;
+
+function initMap(){
+  if(mapReady) return;
+  map = L.map('villa-map',{
+    zoomControl:true,
+    attributionControl:false,
+    scrollWheelZoom:false,
+    touchZoom:false,
+    wheelDebounceTime:40
+  }).setView([currentLat,currentLng],16);
+  tileLayer = L.tileLayer(TILE_STREET,{maxZoom:19,
+    errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='
+  }).addTo(map);
+  // Fallback si file:// origin bloque les tuiles
+  tileLayer.on('tileerror', function(){
+    const hint = document.getElementById('map-hint');
+    if(hint && !hint.dataset.warned){
+      hint.dataset.warned = '1';
+      hint.innerHTML = '⚠ Carte non disponible en local — <a href="https://www.google.com/maps?q='+currentLat+','+currentLng+'" target="_blank" style="color:var(--gold)">ouvrir Google Maps</a> · Les coordonnées GPS restent modifiables ci-dessous';
+      hint.style.background = 'rgba(183,89,10,.08)';
+      hint.style.borderRadius = '6px';
+      hint.style.padding = '8px 12px';
+    }
+  });
+
+  // Crosshair — on lit le centre à chaque fin de mouvement
+  map.on('movestart',function(){
+    document.getElementById('sv-crosshair').style.transform='translate(-50%,-110%)';
+  });
+  map.on('moveend',function(){
+    document.getElementById('sv-crosshair').style.transform='translate(-50%,-100%)';
+    const c=map.getCenter();
+    updateGPS(c.lat,c.lng);
+    reverseGeocodeVilla(c.lat,c.lng);
+  });
+
+  mapReady=true;
+  document.getElementById('map-hint').textContent='Déplacer la carte pour centrer le pin sur la villa';
+}
+
+let _rvTimer=null;
+function reverseGeocodeVilla(lat,lng){
+  clearTimeout(_rvTimer);
+  _rvTimer=setTimeout(()=>{
+    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+      .then(r=>r.json())
+      .then(d=>{
+        if(d&&d.display_name){
+          const addr=d.display_name.split(',').slice(0,3).map(s=>s.trim()).join(', ');
+          document.getElementById('map-hint').textContent='📍 '+addr;
+        }
+      }).catch(()=>{});
+  },600);
+}
+
+function updateGPS(lat,lng){
+  currentLat=+lat.toFixed(6); currentLng=+lng.toFixed(6);
+  document.getElementById('gps-display').textContent=currentLat+', '+currentLng;
+  document.getElementById('gps-lat-input').value=currentLat;
+  document.getElementById('gps-lng-input').value=currentLng;
+  document.getElementById('gps-confirmed').innerHTML='⏳ Position modifiée — cliquer Enregistrer';
+  document.getElementById('gps-confirmed').style.color='var(--orange)';
+  markDirty();
+}
+
+function updateMapFromInputs(){
+  const lat=parseFloat(document.getElementById('gps-lat-input').value);
+  const lng=parseFloat(document.getElementById('gps-lng-input').value);
+  if(isNaN(lat)||isNaN(lng)) return;
+  if(!mapReady) initMap();
+  map.setView([lat,lng],16);
+}
+
+function searchLocation(){
+  const q = document.getElementById('map-search').value.trim();
+  if(!q) return;
+  if(!mapReady) initMap();
+  document.getElementById('map-hint').textContent='Recherche en cours...';
+  fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q+', Bali')}&format=json&limit=5`)
+    .then(r=>r.json())
+    .then(data=>{
+      if(!data||data.length===0){
+        document.getElementById('map-hint').textContent='Adresse non trouvée — déplacer la carte manuellement';
+        return;
+      }
+      if(data.length===1){
+        map.setView([parseFloat(data[0].lat),parseFloat(data[0].lon)],17,{animate:true});
+      } else {
+        showLocationResults(data);
+      }
+    })
+    .catch(()=>{ document.getElementById('map-hint').textContent='Erreur réseau — déplacer la carte manuellement'; });
+}
+
+function showLocationResults(results){
+  const wrap=document.getElementById('sv-search-results-wrap');
+  wrap.innerHTML=`<div style="background:var(--cream);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:10px;box-shadow:0 4px 14px rgba(0,0,0,.07);">
+    <div style="padding:7px 14px;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);">${results.length} résultats — choisir le bon</div>
+    ${results.map((d,i)=>{const p=d.display_name.split(',');return`<div onclick="pickSVResult(${i})" style="padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;gap:9px;transition:background .15s;" onmouseover="this.style.background='rgba(139,105,20,.05)'" onmouseout="this.style.background=''"><span style="font-size:13px;flex-shrink:0;">📍</span><div><div style="font-size:11px;color:var(--text);">${p[0].trim()}</div><div style="font-size:9px;color:var(--muted);margin-top:2px;">${p.slice(1,4).map(s=>s.trim()).join(', ')}</div></div></div>`;}).join('')}
+  </div>`;
+  window._svResults=results;
+}
+
+function pickSVResult(i){
+  const d=window._svResults[i];
+  map.setView([parseFloat(d.lat),parseFloat(d.lon)],17,{animate:true});
+  document.getElementById('sv-search-results-wrap').innerHTML='';
+}
+
+function toggleSatellite(){
+  if(!mapReady) return;
+  satelliteMode=!satelliteMode;
+  map.removeLayer(tileLayer);
+  tileLayer = L.tileLayer(satelliteMode?TILE_SAT:TILE_STREET,{maxZoom:19}).addTo(map);
+  document.querySelector('.map-satellite-btn').textContent = satelliteMode?'🗺 Vue plan':'🛰 Vue satellite';
+}
+
+// Init map au chargement (onglet 1 par défaut)
+document.addEventListener('DOMContentLoaded', ()=>setTimeout(initMap, 100));
+
+// ── PHOTOS ──
+const PHOTOS_DATA = [
+  {cover:true,  label:'Piscine principale'},
+  {cover:false, label:'Salon open-air'},
+  {cover:false, label:'Chambre master'},
+  {cover:false, label:'Cuisine'},
+  {cover:false, label:'Jardin'},
+];
+function buildPhotos(){
+  const grid = document.getElementById('photos-grid');
+  let html = PHOTOS_DATA.map((p,i)=>`
+    <div class="photo-slot">
+      <div style="width:100%;height:100%;background:linear-gradient(135deg,var(--cream3),var(--cream2));display:flex;align-items:center;justify-content:center;font-size:28px;">${['🏊','🛋️','🛏️','🍳','🌿'][i]}</div>
+      ${p.cover?'<div class="photo-cover-badge">★ Cover</div>':''}
+      <div class="photo-slot-cover">
+        <div class="photo-actions">
+          <div class="photo-act-btn" title="Définir comme cover" onclick="setCover(${i})">★</div>
+          <div class="photo-act-btn" title="Supprimer" onclick="removePhoto(${i})">✕</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  html += `<div class="photo-add-slot" onclick="alert('Upload photo')"><div class="add-icon">＋</div><div class="add-label">Ajouter</div></div>`;
+  grid.innerHTML = html;
+}
+buildPhotos();
+function setCover(i){PHOTOS_DATA.forEach((p,j)=>p.cover=j===i);buildPhotos();markDirty();}
+function removePhoto(i){PHOTOS_DATA.splice(i,1);buildPhotos();markDirty();}
+function toggleSource(el){el.classList.toggle('active');markDirty();}
+
+// ── STAFF ──
+const STAFF = [
+  {emoji:'👩',name:'Sophie',role:'Manager principal',tel:'+62 812 3456 7890'},
+  {emoji:'🧹',name:'Léa',role:'Cleaner',tel:'+62 813 2345 6789'},
+  {emoji:'🏊',name:'Rex',role:'Pool man',tel:'+62 814 3456 7890'},
+  {emoji:'🌿',name:'Marco',role:'Jardinier',tel:'+62 815 4567 8901'},
+];
+function buildStaff(){
+  const el=document.getElementById('staff-list');
+  el.innerHTML=STAFF.map((s,i)=>`
+    <div class="staff-slot">
+      <div class="staff-avatar">${s.emoji}</div>
+      <div class="staff-info">
+        <div class="staff-name">${s.name}</div>
+        <div class="staff-role">${s.role}</div>
+        <div class="staff-contact">${s.tel}</div>
+      </div>
+      <div class="staff-action">
+        <button class="staff-btn" onclick="alert('Modifier ${s.name}')">✎</button>
+        <button class="staff-btn remove" onclick="removeStaff(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+buildStaff();
+function removeStaff(i){if(confirm('Retirer '+STAFF[i].name+' de cette villa ?')){STAFF.splice(i,1);buildStaff();markDirty();}}
+
+// ── LEDGER PREVIEW ──
+const LEDGER = [
+  {date:'Aujourd\'hui 09:14',type:'PLN Token',amount:'-150.000',dir:'debit',status:'ok'},
+  {date:'Hier 18:30',type:'Nuit Airbnb — Loana',amount:'+1.820.000',dir:'credit',status:'ok'},
+  {date:'03 Jan 11:00',type:'Ménage post-checkout',amount:'-250.000',dir:'debit',status:'ok'},
+  {date:'02 Jan 14:22',type:'Nuit Airbnb — Jimmy',amount:'+1.650.000',dir:'credit',status:'ok'},
+];
+function buildLedger(){
+  const el=document.getElementById('ledger-preview');
+  el.innerHTML=LEDGER.map(l=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:11px 20px;border-bottom:1px solid var(--border);">
+      <div style="font-size:9px;color:var(--muted);width:120px;flex-shrink:0;">${l.date}</div>
+      <div style="flex:1;font-size:10px;color:var(--text);">${l.type}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:13px;color:${l.dir==='credit'?'var(--green-d)':'var(--red)'};">${l.amount}</div>
+      <div style="font-size:8px;padding:2px 7px;border-radius:8px;background:rgba(46,204,113,.1);color:var(--green-d);">✓</div>
+    </div>
+  `).join('')+'<div style="padding:10px 20px;font-size:9px;color:var(--muted);cursor:pointer;text-align:center;" onclick="alert(\'→ Ledger complet\')">Voir tout l\'historique →</div>';
+}
+buildLedger();
+
+// ── XENDIT CREATE ──
+function createXenditSubAccount(){
+  const btn = document.querySelector('.xendit-create-btn');
+  btn.textContent = '⏳ Création en cours...';
+  btn.disabled = true;
+  setTimeout(()=>{
+    document.getElementById('xendit-create-zone').style.display='none';
+    alert('✓ Sub-account Xendit créé\nID: xw_surya_'+Math.random().toString(36).substr(2,8));
+  },1800);
+}
+
+// ── DETAIL LEVELS ──
+function setDetail(el){
+  el.closest('.detail-levels').querySelectorAll('.dl-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  markDirty();
+}
+
+// ── SIDEBAR NAME ──
+function updateSidebarName(v){
+  document.getElementById('sidebar-name').textContent=v||'Villa';
+  document.getElementById('villa-title-name').textContent=v||'Villa';
+}
+
+// ── SAVE BAR ──
+let dirty=false;
+function markDirty(){if(!dirty){dirty=true;document.getElementById('save-bar').classList.add('visible');}}
+function discardChanges(){dirty=false;document.getElementById('save-bar').classList.remove('visible');}
+function saveSection(label){
+  dirty=false;
+  document.getElementById('save-bar').classList.remove('visible');
+  const gpsEl=document.getElementById('gps-confirmed');
+  if(gpsEl){gpsEl.innerHTML='✓ Position confirmée';gpsEl.style.color='var(--green-d)';}
+  const btn=event.target;
+  const orig=btn.textContent;
+  btn.textContent='✓ Enregistré';
+  btn.style.background='var(--green-d)';
+  setTimeout(()=>{btn.textContent=orig;btn.style.background='';},1800);
+
+  // ── Persist settings to localStorage ──
+  try{
+    var key='hk_villa_'+villaId;
+    var existing={};
+    try{var raw=localStorage.getItem(key);if(raw)existing=JSON.parse(raw);}catch(e){}
+
+    // Pricing
+    var lmEl=document.getElementById('sv-lm-price');
+    if(lmEl&&lmEl.value!==''){
+      existing.lm_price=parseFloat(lmEl.value)||null;
+      // villa_light.html lit directement hk_lm_{id}
+      localStorage.setItem('hk_lm_'+villaId, lmEl.value);
+    }
+
+    // Taxes
+    var pbjt=document.getElementById('sv-pbjt');
+    var pph=document.getElementById('sv-pph');
+    var ppn=document.getElementById('sv-ppn');
+    var freq=document.getElementById('sv-pbjt-freq');
+    if(pbjt&&pbjt.value!=='') existing.pbjt_pct=parseFloat(pbjt.value)||null;
+    if(pph&&pph.value!=='') existing.pph_pct=parseFloat(pph.value)||null;
+    if(ppn) existing.ppn=ppn.checked;
+    if(freq) existing.pbjt_freq=freq.value;
+
+    // Identity
+    var nameEl=document.getElementById('sv-name-input');
+    var bedsEl=document.getElementById('sv-beds');
+    if(nameEl&&nameEl.value) existing.name=nameEl.value;
+    if(bedsEl&&bedsEl.value) existing.beds=parseInt(bedsEl.value)||null;
+
+    existing._saved=new Date().toISOString();
+    existing._villaId=villaId;
+    localStorage.setItem(key,JSON.stringify(existing));
+    localStorage.setItem('hk_villa_latest',villaId);
+  }catch(e){console.warn('localStorage save failed',e);}
+}
+</script>
+</body>
+</html>
